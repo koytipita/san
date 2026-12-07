@@ -1,6 +1,15 @@
 # Şan pratiği: canlı pratik ekranı
 
 ## Açmak
+### En kolayı: internetten (Python gerekmez)
+1. Chrome, Edge ya da Safari'de **https://koytipita.github.io/san/** adresini aç.
+2. Üstteki **Klasör seç…** düğmesiyle şarkılarının durduğu klasörü seç (ör. bu klasördeki `sarkilar`).
+   Dosyalar bilgisayarından çıkmaz, yalnız sayfa okur.
+   - **Chrome / Edge** klasörü hatırlar. Sonraki açılışlarda düğmede klasörün adı yazar, bir tıkla izin verirsin.
+   - **Safari** klasörü hatırlamaz, her açılışta yeniden seçersin.
+3. Mikrofon izni sorulunca izin ver.
+
+### Ya da yerel olarak (internet gerekmez)
 - **Windows:** `baslat.bat` dosyasına çift tıkla. Tarayıcı kendiliğinden açılır. Siyah pencereyi pratik bitene kadar kapatma.
 - **macOS:** `baslat.command` dosyasına çift tıkla. Terminal penceresi açılır, tarayıcı kendiliğinden gelir. Pratik bitene kadar Terminal'i kapatma.
   - İlk açılışta "geliştiricisi doğrulanamadı" uyarısı çıkarsa: dosyaya **sağ tıkla → Aç → Aç**. Bu yalnız bir kez gerekir.
@@ -12,7 +21,7 @@
 
 ## Şarkı eklemek
 Colab defterinden inen zip'i aç ve içindekileri `sarkilar` klasörüne kopyala. Her şarkı için şu üç dosya yeter:
-`ad.json`, `ad_altyapi.mp3`, `ad_vokal.mp3`. Sayfayı yenileyince şarkı listede görünür.
+`ad.json`, `ad_altyapi.mp3`, `ad_vokal.mp3`. Sayfayı yenileyince şarkı listede görünür (internetten açtıysan klasörü yeniden seç).
 İstersen dosyaları "Dosya aç" düğmesiyle de seçebilirsin.
 
 ## Kullanım

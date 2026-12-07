@@ -61,7 +61,10 @@
 <header>
   <h1>Şan pratiği</h1>
   <select id="songSel" title="Şarkı"><option value="">Şarkı seç…</option></select>
+  <button id="dirBtn" title="Şarkıların durduğu klasörü seç (json ve mp3'ler)">Klasör seç…</button>
+  <input id="dirInput" type="file" webkitdirectory multiple class="hidden">
   <button id="fileBtn" title="json ve mp3 dosyalarını elle seç">Dosya aç…</button>
+  <span id="dirInfo" class="ctrl" style="font-size:12px"></span>
   <input id="fileInput" type="file" multiple accept=".json,audio/*" class="hidden">
   <span class="spacer"></span>
   <span class="ctrl" title="Şarkının tonunu yarım ses yarım ses değiştirir (müzik ve notalar birlikte)">Ton
@@ -85,9 +88,13 @@
     <div id="drop" class="overlay">
       <div class="box">
         <h3>Başlamak için bir şarkı seç</h3>
-        <p>Colab'dan gelen dosyaları <b>sarkilar</b> klasörüne koyduysan yukarıdaki listeden seçebilirsin.
+        <p id="dropServer">Colab'dan gelen dosyaları <b>sarkilar</b> klasörüne koyduysan yukarıdaki listeden seçebilirsin.
           Ya da <b>Dosya aç</b> ile şarkının <code>.json</code>, <code>_altyapi.mp3</code> ve <code>_vokal.mp3</code> dosyalarını birlikte seç
           (buraya sürükleyip bırakmak da olur).</p>
+        <p id="dropPick" class="hidden">Yukarıdaki <b>Klasör seç</b> düğmesiyle bilgisayarındaki şarkı klasörünü seç
+          (Colab'dan inen <code>.json</code>, <code>_altyapi.mp3</code> ve <code>_vokal.mp3</code> dosyalarının olduğu klasör).
+          Dosyalar bilgisayarından çıkmaz, yalnız bu sayfa okur. Chrome ve Edge klasörü hatırlar; Safari her açılışta yeniden sorar.
+          Tek şarkı için <b>Dosya aç</b> ya da sürükle bırak da olur.</p>
         <p>Kulaklık tak: mikrofon hoparlörden gelen müziği duyarsa sonuçlar bozulur.</p>
       </div>
     </div>
