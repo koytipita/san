@@ -68,19 +68,100 @@ function refreshSongList(select) {
   }
   if (select) { sel.value = select; loadSong(select); }
 }
-async function scanFolder() {
+// 1) Yerel sunucu (baslat dosyaları): sarkilar/ klasörünün listesini oku.
+async function scanServerFolder() {
   try {
     const r = await fetch("sarkilar/");
-    if (!r.ok) return;
+    if (!r.ok) return 0;
     const html = await r.text();
     const doc = new DOMParser().parseFromString(html, "text/html");
+    let n = 0;
     for (const a of doc.querySelectorAll("a[href]")) {
       const href = a.getAttribute("href");
       if (href.includes("/") || href.startsWith("?")) continue;
       addToLibrary(decodeURIComponent(href), "sarkilar/" + href);
+      n++;
     }
-    refreshSongList();
-  } catch (_) { /* klasör yoksa elle dosya açılır */ }
+    return n;
+  } catch (_) { return 0; }
+}
+
+// 2) Python'suz açılış (ör. GitHub Pages): bilgisayardaki şarkı klasörü seçilir.
+//    Chrome/Edge klasörü hatırlar (bir sonraki açılışta tek tıkla izin), Safari/Firefox her açılışta yeniden seçtirir.
+const canPickDir = "showDirectoryPicker" in window;
+const DB = {
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open("sanPratigi", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  },
+  async get(k) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const r = db.transaction("kv").objectStore("kv").get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  },
+  async set(k, v) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); });
+  },
+};
+async function readDirHandle(dir, depth = 0) {
+  let n = 0;
+  for await (const entry of dir.values()) {
+    if (entry.kind === "file") {
+      if (classify(entry.name)) { addToLibrary(entry.name, await entry.getFile()); n++; }
+    } else if (depth < 2 && !entry.name.startsWith(".")) {
+      n += await readDirHandle(entry, depth + 1); // ör. seçilen klasörün içindeki "sarkilar"
+    }
+  }
+  return n;
+}
+async function openDirHandle(dir) {
+  const n = await readDirHandle(dir);
+  folderInfo(n ? `Klasör: ${dir.name}` : `"${dir.name}" klasöründe şarkı dosyası bulunamadı`);
+  refreshSongList();
+  return n;
+}
+async function pickFolder() {
+  if (!canPickDir) { $("dirInput").click(); return; }
+  try {
+    const dir = await window.showDirectoryPicker({ id: "sarkilar", mode: "read" });
+    await DB.set("songDir", dir).catch(() => {});
+    await openDirHandle(dir);
+  } catch (err) { if (err.name !== "AbortError") alert("Klasör açılamadı: " + err.message); }
+}
+// Daha önce seçilen klasör (yalnız Chrome/Edge). İzin hâlâ geçerliyse doğrudan yüklenir,
+// değilse düğme "klasörü yeniden aç" olur; tarayıcı izni ancak bir tıklamayla istenebiliyor.
+async function restoreFolder() {
+  if (!canPickDir) return 0;
+  const dir = await DB.get("songDir").catch(() => null);
+  if (!dir) return 0;
+  if ((await dir.queryPermission({ mode: "read" })) === "granted") return openDirHandle(dir);
+  $("dirBtn").textContent = `"${dir.name}" klasörünü aç`;
+  $("dirBtn").onclick = async () => {
+    if ((await dir.requestPermission({ mode: "read" })) === "granted") {
+      $("dirBtn").textContent = "Klasör seç…"; $("dirBtn").onclick = pickFolder;
+      await openDirHandle(dir);
+    } else pickFolder();
+  };
+  return 0;
+}
+function folderInfo(msg) { $("dirInfo").textContent = msg; }
+$("dirBtn").onclick = pickFolder;
+$("dirInput").onchange = (e) => {
+  let n = 0;
+  for (const f of e.target.files) if (classify(f.name)) { addToLibrary(f.name, f); n++; }
+  const top = e.target.files[0]?.webkitRelativePath?.split("/")[0];
+  folderInfo(n ? `Klasör: ${top || ""}` : "Seçilen klasörde şarkı dosyası bulunamadı");
+  refreshSongList();
+};
+
+async function scanFolder() {
+  const n = await scanServerFolder();
+  if (n) { $("dirBtn").classList.add("hidden"); refreshSongList(); return; } // yerel sunucuda klasör zaten okunuyor
+  $("dropServer").classList.add("hidden"); $("dropPick").classList.remove("hidden");
+  await restoreFolder();
 }
 
 $("fileBtn").onclick = () => $("fileInput").click();
@@ -388,7 +469,7 @@ async function startMic() {
     S.micBuf = new Float32Array(S.analyser.fftSize);
     S.mic.connect(S.analyser);
   } catch (err) {
-    alert("Mikrofona erişilemedi: " + err.message + "\nSayfayı baslat dosyasıyla (localhost üzerinden) açtığından emin ol.");
+    alert("Mikrofona erişilemedi: " + err.message + "\nTarayıcının adres çubuğundaki mikrofon iznini kontrol et. Sayfa ya https adresinden ya da baslat dosyasıyla (localhost) açılmalı.");
   }
 }
 
