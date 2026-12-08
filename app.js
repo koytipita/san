@@ -199,16 +199,16 @@ function ensureCtx() {
   }
   return S.ctx;
 }
-async function loadSong(name) {
+// item: library kaydı ya da üretilmiş içerik { raw, instBuf, vocBuf } (ör. egzersiz.js)
+async function loadSong(name, item = library[name]) {
   stop();
-  const item = library[name];
   busy("Şarkı yükleniyor…", name);
   try {
     const ctx = ensureCtx();
-    const raw = await readRef(item.json, "json");
+    const raw = item.raw || await readRef(item.json, "json");
     const [inst, voc] = await Promise.all([
-      item.inst ? readRef(item.inst).then((b) => ctx.decodeAudioData(b)) : null,
-      item.voc ? readRef(item.voc).then((b) => ctx.decodeAudioData(b)) : null,
+      item.instBuf || (item.inst ? readRef(item.inst).then((b) => ctx.decodeAudioData(b)) : null),
+      item.vocBuf || (item.voc ? readRef(item.voc).then((b) => ctx.decodeAudioData(b)) : null),
     ]);
     S.buffers = { inst, voc };
     S.shifted = { [verKey(0, 1)]: { inst, voc } };
@@ -233,7 +233,7 @@ function note(msg) { $("hint").textContent = "ℹ"; $("hint").title = msg; conso
 // Kısa notaları komşusuna kat, bölümleri çıkar
 function buildNotes() {
   let notes = S.song.raw.notes.map((n) => ({ start: n.start, end: n.end, midi: n.midi }));
-  if ($("simplify").checked) {
+  if ($("simplify").checked && !S.song.raw.exercise) {
     let changed = true;
     while (changed) {
       changed = false;
@@ -249,7 +249,7 @@ function buildNotes() {
     }
   }
   S.song.notes = notes;
-  S.song.phrases = makePhrases(notes);
+  S.song.phrases = S.song.raw.phrases || makePhrases(notes); // egzersizler bölümlerini kendisi verir
   S.stats = notes.map(() => ({ hit: 0, total: 0 }));
   S.trail = [];
   renderPhrases();
@@ -428,7 +428,7 @@ function toggleLoop() {
 }
 function setLoop(idx) {
   const p = S.song.phrases[idx];
-  S.loop = { a: Math.max(0, p.a - 1.0), b: p.b + 0.6, idx };
+  S.loop = { a: Math.max(0, p.a - (p.pre ?? 1.0)), b: p.b + (p.post ?? 0.6), idx };
   $("loopBtn").classList.add("on");
   seek(S.loop.a);
   renderPhraseHighlight();
@@ -681,11 +681,12 @@ function renderPhrases() {
   S.song.phrases.forEach((p, i) => {
     const el = document.createElement("div");
     el.className = "phrase";
-    el.innerHTML = `<span>Bölüm ${i + 1} <span class="t">${fmt(p.a)}–${fmt(p.b)}</span></span><span class="p">–</span><div class="bar"><i></i></div>`;
-    el.onclick = () => { if (S.loop) setLoop(i); else seek(Math.max(0, p.a - 1)); };
+    el.innerHTML = `<span>${phraseName(i)} <span class="t">${fmt(p.a)}–${fmt(p.b)}</span></span><span class="p">–</span><div class="bar"><i></i></div>`;
+    el.onclick = () => { if (S.loop) setLoop(i); else seek(Math.max(0, p.a - (p.pre ?? 1))); };
     box.appendChild(el);
   });
 }
+const phraseName = (i) => S.song.phrases[i].label || `Bölüm ${i + 1}`;
 function phraseScore(p) {
   let hit = 0, tot = 0;
   for (let i = p.first; i <= p.last; i++) { hit += S.stats[i].hit; tot += S.stats[i].total; }
@@ -715,10 +716,11 @@ function renderPhraseHighlight() {
 }
 function showResult() {
   const tot = S.stats.reduce((a, s) => a + s.total, 0), hit = S.stats.reduce((a, s) => a + s.hit, 0);
+  $("resTitle").textContent = S.song.raw.exercise ? "Egzersiz bitti" : "Şarkı bitti";
   $("resTotal").textContent = tot > 0 ? `%${Math.round((100 * hit) / tot)}` : "ölçülemedi";
   const weak = S.song.phrases.map((p, i) => ({ i, s: phraseScore(p) })).filter((x) => x.s != null)
     .sort((a, b) => a.s - b.s).slice(0, 3);
-  $("resWeak").textContent = weak.length ? "En çok zorlandığın bölümler: " + weak.map((w) => `Bölüm ${w.i + 1} (%${Math.round(w.s * 100)})`).join(", ") : "";
+  $("resWeak").textContent = weak.length ? "En çok zorlandığın bölümler: " + weak.map((w) => `${phraseName(w.i)} (%${Math.round(w.s * 100)})`).join(", ") : "";
   $("result").classList.remove("hidden");
 }
 $("resClose").onclick = () => $("result").classList.add("hidden");

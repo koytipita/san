@@ -34,3 +34,12 @@ Colab defterinden inen zip'i aç ve içindekileri `sarkilar` klasörüne kopyala
 - **Sözler:** Şarkının json'unda söz varsa heceler nota çubuklarının altında, o anki satır ekranın altında görünür; söylenen hece mavi yanar. Alttaki **Sözler** kutusuyla kapatılır. Söz eklemek için Colab defterindeki **5b** adımı (yeni şarkı) ya da **Eski şarkıya söz ekle** bölümü (hazır şarkı) kullanılır.
 - Renkler: yeşil = doğru nota (50 cent içinde), sarı = yakın, kırmızı = uzak. Toleransı üstten değiştirebilirsin.
 - Kısayollar: Boşluk başlat/durdur, ← → 5 saniye geri/ileri, [ ] hızı azalt/artır.
+
+## Isınma ve egzersizler
+Üstteki **Egzersiz…** düğmesi şarkı gerektirmeyen ısınma egzersizlerini açar. Ses dosyası gerekmez: piyano ve rehber ses sayfada üretilir.
+- **Hazır egzersizler:** beşli gam (majör ve minör), bir oktav majör gam, arpejler (1-3-5-3-1, 1-3-5-8-5-3-1, kesik), oktav sıçraması, siren (kayarak 1 → 8 → 1) ve uzun ton.
+- **Ton ton yükselme:** başlangıç (kök) notasını, kaç yarım ses yükseleceğini ve yönü (yukarı / yukarı sonra geri / aşağı) seç. Her turdan önce piyano yeni kök sesi çalar.
+- Puanlama şarkılardakiyle aynı ekranda yapılır. Sağdaki listede her tur ayrı bölümdür ("Kök C3", "Kök C#3"…); **Bölümü tekrarla** ile zorlandığın turu döngüye alabilirsin.
+- **Altyapı** sesi piyanoyu, **Rehber vokal** sesi notaları sürekli veren rehber sesi ayarlar.
+- **Öğretmenimin egzersizi:** notaları sırayla yazıp kaydet, listede kalır. Örnekler: `Do Re Mi Fa Sol Fa Mi Re Do:2`, `C4 E4 G4 C5 G4 E4 C4:2`, `Do3~Do4:4` (kayarak).
+  `:2` iki vuruş, `:1/2` yarım vuruş, `-` sus, `#` diyez, `b` bemol (ör. `Sib`). Oktav yazılmazsa önceki notaya en yakın olanı alınır.
