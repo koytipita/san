@@ -16,8 +16,9 @@ const FIXED_LATENCY = 0.03;  // mikrofon girişi + analiz penceresi için sabit 
 const S = {
   ctx: null, song: null,           // song: { name, raw, notes, phrases, f0, hop, duration }
   buffers: { inst: null, voc: null }, // orijinal AudioBuffer'lar
-  shifted: {},                     // yarım ses -> { inst, voc }
-  transpose: 0, octave: "0", tol: 50,
+  shifted: {},                     // "yarımSes|hız" -> { inst, voc } (bkz. verKey)
+  transpose: 0, speed: 1, octave: "0", tol: 50, // speed: 1 = normal, 0.6 = %60 hız
+
   playing: false, startCtx: 0, startPos: 0, pos: 0,
   sources: [], gains: { inst: null, voc: null },
   mic: null, analyser: null, micBuf: null, gate: 0.25,
@@ -210,11 +211,12 @@ async function loadSong(name) {
       item.voc ? readRef(item.voc).then((b) => ctx.decodeAudioData(b)) : null,
     ]);
     S.buffers = { inst, voc };
-    S.shifted = { 0: { inst, voc } };
+    S.shifted = { [verKey(0, 1)]: { inst, voc } };
     const duration = Math.max(inst?.duration || 0, voc?.duration || 0, raw.notes.at(-1).end + 1);
     S.song = { name, raw, f0: raw.f0_midi || [], hop: raw.hop || 0.01, duration };
     buildNotes();
     S.transpose = 0; wantT = 0; $("tVal").textContent = "0";
+    S.speed = 1; wantSpeed = 1; $("speedSel").value = "1";
     seek(0);
     $("drop").classList.add("hidden");
     $("playBtn").disabled = false; $("loopBtn").disabled = false; $("seek").disabled = false;
@@ -284,10 +286,13 @@ function makePhrases(notes) {
 }
 $("simplify").onchange = () => { save(); if (S.song) { buildNotes(); } };
 
-// ---------- ton (yarım ses) ----------
+// ---------- ton (yarım ses) ve hız ----------
+// Şarkı zamanı (notalar, perde çizgisi, puan) hep orijinal hızdaki saniyedir; yavaşlatılmış ses
+// tamponunda bir an şarkı zamanı / hız saniyesine düşer.
 const worker = new Worker("ton-isci.js");
+const verKey = (t, sp) => `${t}|${sp}`;
 let jobId = 0;
-function shiftBuffer(buf, semis, label, share) {
+function shiftBuffer(buf, semis, speed, label) {
   if (!buf) return Promise.resolve(null);
   const id = ++jobId;
   const channels = [];
@@ -297,41 +302,59 @@ function shiftBuffer(buf, semis, label, share) {
       if (e.data.id !== id) return;
       if (e.data.progress != null) { $("busySub").textContent = `${label}: %${Math.round(e.data.progress * 100)}`; return; }
       worker.removeEventListener("message", h);
-      const out = S.ctx.createBuffer(e.data.channels.length, buf.length, buf.sampleRate);
+      const out = S.ctx.createBuffer(e.data.channels.length, e.data.channels[0].length, buf.sampleRate);
       e.data.channels.forEach((ch, i) => out.copyToChannel(ch, i));
       resolve(out);
     };
     worker.addEventListener("message", h);
-    worker.postMessage({ id, channels, sampleRate: buf.sampleRate, semitones: semis }, channels.map((c) => c.buffer));
+    worker.postMessage({ id, channels, sampleRate: buf.sampleRate, semitones: semis, speed }, channels.map((c) => c.buffer));
   });
 }
-let wantT = 0, shifting = false;
-async function setTranspose(v) {
+let wantT = 0, wantSpeed = 1, shifting = false;
+function setTranspose(v) {
   if (!S.song) return;
   wantT = Math.max(-6, Math.min(6, v));
   $("tVal").textContent = (wantT > 0 ? "+" : "") + wantT;
-  if (shifting) return; // hazırlanan iş bitince son istenen tona geçilir
+  applyVersion();
+}
+function setSpeed(v) {
+  if (!S.song) return;
+  wantSpeed = Math.max(0.6, Math.min(1, Math.round(v * 10) / 10));
+  $("speedSel").value = String(wantSpeed);
+  applyVersion();
+}
+// İstenen ton + hız sürümünü hazırla (gerekirse işçide) ve aynı yerden devam et
+async function applyVersion() {
+  if (shifting) return; // hazırlanan iş bitince son istenen sürüme geçilir
   shifting = true;
   const wasPlaying = S.playing, pos = songTime();
+  const toneChanged = wantT !== S.transpose;
   stop();
-  while (wantT !== S.transpose) {
-    const t = wantT;
-    if (!S.shifted[t]) {
-      busy(`Ton ayarlanıyor (${t > 0 ? "+" : ""}${t} yarım ses)…`, "");
-      const inst = await shiftBuffer(S.buffers.inst, t, "Altyapı");
-      const voc = await shiftBuffer(S.buffers.voc, t, "Vokal");
-      S.shifted[t] = { inst, voc };
+  while (wantT !== S.transpose || wantSpeed !== S.speed) {
+    const t = wantT, sp = wantSpeed, k = verKey(t, sp);
+    if (!S.shifted[k]) {
+      const parts = [];
+      if (t) parts.push(`${t > 0 ? "+" : ""}${t} yarım ses`);
+      if (sp !== 1) parts.push(`%${Math.round(sp * 100)} hız`);
+      busy(`Ses hazırlanıyor (${parts.join(", ")})…`, "");
+      const inst = await shiftBuffer(S.buffers.inst, t, sp, "Altyapı");
+      const voc = await shiftBuffer(S.buffers.voc, t, sp, "Vokal");
+      // bellek: yalnız orijinal ve son hazırlanan birkaç sürüm tutulur
+      const keep = new Set([verKey(0, 1), verKey(S.transpose, S.speed), k]);
+      for (const old of Object.keys(S.shifted)) if (!keep.has(old)) delete S.shifted[old];
+      S.shifted[k] = { inst, voc };
     }
-    if (t === wantT) S.transpose = t;
+    if (t === wantT && sp === wantSpeed) { S.transpose = t; S.speed = sp; }
   }
   busy(null);
   shifting = false;
-  resetFrom(0);
+  if (toneChanged) resetFrom(0); // yalnız hız değişince puanlar korunur
   seek(pos);
   if (wasPlaying) play();
 }
 $("tUp").onclick = () => setTranspose(wantT + 1);
 $("tDown").onclick = () => setTranspose(wantT - 1);
+$("speedSel").onchange = (e) => setSpeed(+e.target.value);
 $("octSel").onchange = (e) => { S.octave = e.target.value; resetFrom(0); };
 $("tolSel").onchange = (e) => { S.tol = +e.target.value; save(); };
 S.tol = +$("tolSel").value;
@@ -347,7 +370,7 @@ function play() {
   ctx.resume();
   startMic();
   if (S.pos >= S.song.duration - 0.1) seek(0);
-  const set = S.shifted[S.transpose];
+  const set = S.shifted[verKey(S.transpose, S.speed)];
   S.sources = [];
   const t0 = ctx.currentTime + 0.05;
   for (const k of ["inst", "voc"]) {
@@ -355,7 +378,7 @@ function play() {
     const src = ctx.createBufferSource();
     src.buffer = set[k];
     src.connect(S.gains[k]);
-    src.start(t0, S.pos);
+    src.start(t0, S.pos / S.speed); // yavaş tamponda aynı an daha ileride
     S.sources.push(src);
   }
   S.startCtx = t0; S.startPos = S.pos; S.playing = true;
@@ -370,7 +393,7 @@ function stop() {
 }
 function songTime() {
   if (!S.playing) return S.pos;
-  return Math.max(0, S.startPos + (S.ctx.currentTime - S.startCtx));
+  return Math.max(0, S.startPos + (S.ctx.currentTime - S.startCtx) * S.speed);
 }
 function seek(t) {
   const was = S.playing;
@@ -423,7 +446,7 @@ $("showF0").onchange = save;
 $("autoLat").onclick = () => {
   const L = findLag();
   if (L == null) { alert("Senkronu bulmak için önce en az 15-20 saniye şarkıyla birlikte söylemelisin."); return; }
-  $("lat").value = Math.round((S.latencyMs - L * 1000) / 10) * 10;
+  $("lat").value = Math.round((S.latencyMs - (L * 1000) / S.speed) / 10) * 10; // L şarkı zamanında, gecikme gerçek zamanda
   $("lat").oninput();
 };
 // Son söylenenleri şarkıcının çizgisiyle karşılaştırıp en iyi zaman kaymasını bul
@@ -454,6 +477,8 @@ document.addEventListener("keydown", (e) => {
   else if (e.code === "ArrowRight") { e.preventDefault(); seek(songTime() + 5); }
   else if (e.code === "ArrowLeft") { e.preventDefault(); seek(songTime() - 5); }
   else if (e.code === "KeyL") toggleLoop();
+  else if (e.code === "BracketLeft") setSpeed(wantSpeed - 0.1);
+  else if (e.code === "BracketRight") setSpeed(wantSpeed + 0.1);
 });
 
 // ---------- mikrofon ve perde bulma ----------
@@ -592,7 +617,7 @@ function tick() {
   if (S.song) {
     // söylenen sesin ait olduğu şarkı anı: çıkış gecikmesi + giriş/analiz payı + kullanıcı ayarı
     const lag = (S.ctx?.outputLatency || S.ctx?.baseLatency || 0) + FIXED_LATENCY + S.latencyMs / 1000;
-    const ts = t - lag;
+    const ts = t - lag * S.speed; // gecikme gerçek saniye; yavaşta şarkı zamanında daha kısa
     const sung = S.mic ? analyse() : null;
     const idx = noteAt(ts);
     const target = idx >= 0 ? targetMidi(S.song.notes[idx]) : null;

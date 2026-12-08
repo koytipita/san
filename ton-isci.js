@@ -1,13 +1,15 @@
-// Ton değiştirici (Web Worker). Şarkının süresini bozmadan perdesini yarım ses adımlarıyla kaydırır.
-// Yöntem: WSOLA ile süre esnetme (perde aynı kalır), sonra yeniden örnekleme (süre geri gelir, perde kayar).
-// Girdi: { id, channels: [Float32Array...], sampleRate, semitones }
-// Çıktı: { id, channels: [Float32Array...] } (girdi ile aynı uzunlukta)
+// Ton ve hız değiştirici (Web Worker). Perdeyi yarım ses adımlarıyla kaydırır ve/veya şarkıyı
+// perdesini bozmadan yavaşlatır.
+// Yöntem: WSOLA ile süre esnetme (perde aynı kalır), sonra yeniden örnekleme (perde kayar, süre hedefe oturur).
+// Girdi: { id, channels: [Float32Array...], sampleRate, semitones, speed (1 = normal, 0.6 = %60 hız) }
+// Çıktı: { id, channels: [Float32Array...] } (uzunluk = girdi uzunluğu / speed)
 
 self.onmessage = (e) => {
-  const { id, channels, sampleRate, semitones } = e.data;
+  const { id, channels, sampleRate, semitones, speed = 1 } = e.data;
   const ratio = Math.pow(2, semitones / 12);
-  const stretched = wsola(channels, ratio, sampleRate, (p) => self.postMessage({ id, progress: p * 0.9 }));
-  const out = stretched.map((ch) => resample(ch, ratio, channels[0].length));
+  const outLen = Math.round(channels[0].length / speed);
+  const stretched = wsola(channels, ratio / speed, sampleRate, (p) => self.postMessage({ id, progress: p * 0.9 }));
+  const out = stretched.map((ch) => resample(ch, ratio, outLen));
   self.postMessage({ id, progress: 1 });
   self.postMessage({ id, channels: out }, out.map((c) => c.buffer));
 };

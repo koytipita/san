@@ -69,6 +69,8 @@
   <span class="spacer"></span>
   <span class="ctrl" title="Şarkının tonunu yarım ses yarım ses değiştirir (müzik ve notalar birlikte)">Ton
     <button id="tDown">−</button><b id="tVal">0</b><button id="tUp">+</button></span>
+  <span class="ctrl" title="Şarkıyı tonunu bozmadan yavaşlatır; zor geçişleri yavaş çalış ([ ve ] tuşları)">Hız
+    <select id="speedSel"><option value="0.6">%60</option><option value="0.7">%70</option><option value="0.8">%80</option><option value="0.9">%90</option><option value="1" selected>%100</option></select></span>
   <span class="ctrl" title="Yalnız hedef notaları bir oktav kaydırır, müzik değişmez. Serbest: hangi oktavda söylersen söyle doğru sayılır">Oktav
     <select id="octSel"><option value="-1">−1</option><option value="0" selected>0</option><option value="1">+1</option><option value="free">Serbest</option></select></span>
   <span class="ctrl" title="Kaç cent sapmaya kadar doğru sayılsın">Tolerans
@@ -125,7 +127,7 @@
   <span class="ctrl" title="Ekranın ne kadar hızlı kayacağı">Yakınlık <input id="zoom" type="range" min="60" max="300" step="10" value="140"></span>
   <span class="ctrl"><label><input id="showF0" type="checkbox" checked> Şarkıcının çizgisi</label></span>
   <span class="ctrl"><label title="Hızlı geçişlerde çıkan çok kısa notaları komşu notayla birleştirir"><input id="simplify" type="checkbox" checked> Kısa notaları sadeleştir</label></span>
-  <span class="ctrl" style="font-size:12px"><kbd>Boşluk</kbd> başlat/durdur · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>L</kbd> tekrar</span>
+  <span class="ctrl" style="font-size:12px"><kbd>Boşluk</kbd> başlat/durdur · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>L</kbd> tekrar · <kbd>[</kbd><kbd>]</kbd> hız</span>
 </footer>
 
 <script src="app.js"></script>
