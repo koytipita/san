@@ -222,6 +222,7 @@ async function loadSong(name, item = library[name]) {
     $("drop").classList.add("hidden");
     $("playBtn").disabled = false; $("loopBtn").disabled = false; $("seek").disabled = false;
     $("seek").max = duration;
+    document.dispatchEvent(new CustomEvent("sarkiyuklendi")); // aralik.js ton önerisini günceller
     if (!inst) note("Bu şarkının altyapı dosyası yok, sadece vokal çalınacak. Rehber vokal sesini açabilirsin.");
   } catch (err) {
     console.error(err);

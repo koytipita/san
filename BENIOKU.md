@@ -27,6 +27,10 @@ Colab defterinden inen zip'i aç ve içindekileri `sarkilar` klasörüne kopyala
 ## Kullanım
 - **Ton − / +:** Şarkıyı yarım ses yarım ses kaydırır (müzik ve notalar birlikte). Her yeni ton ilk seçildiğinde birkaç saniye hazırlanır.
 - **Hız:** Şarkıyı tonunu bozmadan %60–%100 hızda çalar; zor geçişleri yavaş çalış (`[` `]` tuşları da olur). Notalar, puan ve rehber vokal aynı hıza uyar. Ton gibi, her yeni hız ilk seçildiğinde birkaç saniye hazırlanır.
+- **Ses aralığım:** Siren ve gamla en pes ve en tiz *rahat* notanı ölçer (2-3 dakika). Ölçümler tarayıcıda saklanır; geçmiş tablosu ve grafiği aralığının zamanla nasıl genişlediğini gösterir.
+- **Ton önerisi:** Aralığını ölçtüysen, şarkı açılınca Ton düğmelerinin yanında "Öneri: Ton −3" gibi bir öneri çıkar; **Uygula** ile tek tıkla geçer.
+  Öneri şarkının en pes/en tiz notasına değil, notaların süresine göre en çok söylenen aralığa (%10-%90) bakar; kısa süs notaları ve ayıklama hataları öneriyi bozmaz.
+  Ayrıntılar öneri yazısının üzerine gelince görünür.
 - **Oktav:** Yalnız hedef notaları kaydırır. "Serbest" seçilirse hangi oktavda söylersen söyle doğru sayılır.
 - **Altyapı / Rehber vokal:** İki ayrı ses seviyesi. Rehber vokal başlangıçta çok kısık.
 - **Senkron:** Sesin ekranda geç görünüyorsa ayarla. En kolayı: 20 saniye kadar söyle, sonra **Otomatik**'e bas.
