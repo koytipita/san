@@ -31,5 +31,6 @@ Colab defterinden inen zip'i aç ve içindekileri `sarkilar` klasörüne kopyala
 - **Altyapı / Rehber vokal:** İki ayrı ses seviyesi. Rehber vokal başlangıçta çok kısık.
 - **Senkron:** Sesin ekranda geç görünüyorsa ayarla. En kolayı: 20 saniye kadar söyle, sonra **Otomatik**'e bas.
 - **Bölümler:** Sağdaki listeye tıklayınca o bölüme gider. **Bölümü tekrarla** (L tuşu) o bölümü döngüye alır.
+- **Sözler:** Şarkının json'unda söz varsa heceler nota çubuklarının altında, o anki satır ekranın altında görünür; söylenen hece mavi yanar. Alttaki **Sözler** kutusuyla kapatılır. Söz eklemek için Colab defterindeki **5b** adımı (yeni şarkı) ya da **Eski şarkıya söz ekle** bölümü (hazır şarkı) kullanılır.
 - Renkler: yeşil = doğru nota (50 cent içinde), sarı = yakın, kırmızı = uzak. Toleransı üstten değiştirebilirsin.
 - Kısayollar: Boşluk başlat/durdur, ← → 5 saniye geri/ileri, [ ] hızı azalt/artır.

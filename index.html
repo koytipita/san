@@ -126,10 +126,12 @@
   <span class="ctrl" title="Mikrofon seviyesi. Bu eşiğin altındaki sesler yok sayılır">Mikrofon <span id="meter"><i></i></span><input id="gate" type="range" min="0" max="1" step="0.01" value="0.25"></span>
   <span class="ctrl" title="Ekranın ne kadar hızlı kayacağı">Yakınlık <input id="zoom" type="range" min="60" max="300" step="10" value="140"></span>
   <span class="ctrl"><label><input id="showF0" type="checkbox" checked> Şarkıcının çizgisi</label></span>
+  <span class="ctrl"><label><input id="showLyrics" type="checkbox" checked disabled> Sözler</label></span>
   <span class="ctrl"><label title="Hızlı geçişlerde çıkan çok kısa notaları komşu notayla birleştirir"><input id="simplify" type="checkbox" checked> Kısa notaları sadeleştir</label></span>
   <span class="ctrl" style="font-size:12px"><kbd>Boşluk</kbd> başlat/durdur · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>L</kbd> tekrar · <kbd>[</kbd><kbd>]</kbd> hız</span>
 </footer>
 
+<script src="sozler.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

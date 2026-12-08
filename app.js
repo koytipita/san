@@ -215,6 +215,7 @@ async function loadSong(name) {
     const duration = Math.max(inst?.duration || 0, voc?.duration || 0, raw.notes.at(-1).end + 1);
     S.song = { name, raw, f0: raw.f0_midi || [], hop: raw.hop || 0.01, duration };
     buildNotes();
+    Sozler.load(raw);
     S.transpose = 0; wantT = 0; $("tVal").textContent = "0";
     S.speed = 1; wantSpeed = 1; $("speedSel").value = "1";
     seek(0);
@@ -742,7 +743,7 @@ function draw(t) {
   for (const n of notes) { lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi); }
   lo += shift - 3; hi += shift + 3;
   const gutter = 44;
-  const rowH = (H - 10) / (hi - lo + 1);
+  const rowH = (H - 10 - Sozler.band()) / (hi - lo + 1);
   const y = (m) => 5 + (hi - m + 0.5) * rowH;
   const pps = S.pxPerSec;
   const nowX = gutter + (W - gutter) * NOW_X;
@@ -785,6 +786,13 @@ function draw(t) {
       g.fillStyle = "rgba(255,255,255,.75)"; g.fillText(noteName(n.midi + shift), x0 + 4, y(n.midi + shift));
     }
   }
+
+  // şarkı sözleri (json'da varsa): heceler çubukların altında, o anki satır en altta
+  Sozler.draw({ g, t, x, tMin, tMax, gutter, W, H, under: (tt) => {
+    let i = noteAt(tt);
+    if (i < 0) i = Math.min(notes.length - 1, nextNote(tt));
+    return y(notes[i].midi + shift) + rowH * 0.42;
+  } });
 
   // şarkıcının gerçek perde çizgisi
   if ($("showF0").checked && S.song.f0.length) {
