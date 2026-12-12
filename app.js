@@ -106,6 +106,10 @@ const DB = {
     const db = await this.open();
     return new Promise((res, rej) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); });
   },
+  async del(k) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").delete(k); t.oncomplete = res; t.onerror = () => rej(t.error); });
+  },
 };
 async function readDirHandle(dir, depth = 0) {
   let n = 0;
@@ -385,13 +389,16 @@ function play() {
   }
   S.startCtx = t0; S.startPos = S.pos; S.playing = true;
   $("playBtn").textContent = "⏸ Durdur";
+  document.dispatchEvent(new CustomEvent("calma", { detail: { playing: true } })); // kayit.js
 }
 function stop() {
   for (const s of S.sources) { try { s.stop(); } catch (_) {} }
   S.sources = [];
+  const was = S.playing;
   if (S.playing) S.pos = songTime();
   S.playing = false;
   $("playBtn").textContent = "▶ Başlat";
+  if (was) document.dispatchEvent(new CustomEvent("calma", { detail: { playing: false } })); // kayit.js
 }
 function songTime() {
   if (!S.playing) return S.pos;

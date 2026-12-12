@@ -36,6 +36,13 @@ Colab defterinden inen zip'i aç ve içindekileri `sarkilar` klasörüne kopyala
 - **Senkron:** Sesin ekranda geç görünüyorsa ayarla. En kolayı: 20 saniye kadar söyle, sonra **Otomatik**'e bas.
 - **Bölümler:** Sağdaki listeye tıklayınca o bölüme gider. **Bölümü tekrarla** (L tuşu) o bölümü döngüye alır.
 - **Sözler:** Şarkının json'unda söz varsa heceler nota çubuklarının altında, o anki satır ekranın altında görünür; söylenen hece mavi yanar. Alttaki **Sözler** kutusuyla kapatılır. Söz eklemek için Colab defterindeki **5b** adımı (yeni şarkı) ya da **Eski şarkıya söz ekle** bölümü (hazır şarkı) kullanılır.
+- **Kaydet (R tuşu):** Söylerken sesini altyapıyla birlikte kaydeder; şarkı kendiliğinden başlar. Şarkıyı durdurunca kayıt da duraklar, devam edince sürer.
+  Şarkı bitince kayıt kendiliğinden kapanır ve sonuç penceresinde **Kaydı dinle** çıkar; ortada bitirmek için düğmeye yeniden bas.
+  Ton, hız, oktav ve bölüm tekrarı kayda duyduğun gibi girer; egzersizler de kaydedilebilir.
+- **Kayıtlar:** Kayıtları dinler, indirir (Chrome/Edge'de `.webm`, Safari'de `.m4a`) ya da silersin. Her kaydın yanında ton, hız ve isabet yazar.
+  Kayıtlar bu tarayıcıda saklanır, sayfayı kapatınca kaybolmaz; derse götürmek için indir.
+  Pencereden kayıttaki altyapı ve ses seviyesini ayarlayabilir, istersen rehber vokali de kayda katabilirsin.
+  Sesin kayıtta müziğin gerisinde kalıyorsa önce **Senkron** ayarını düzelt: kayıt aynı gecikme ayarını kullanır.
 - Renkler: yeşil = doğru nota (50 cent içinde), sarı = yakın, kırmızı = uzak. Toleransı üstten değiştirebilirsin.
 - Kısayollar: Boşluk başlat/durdur, ← → 5 saniye geri/ileri, [ ] hızı azalt/artır.
 
